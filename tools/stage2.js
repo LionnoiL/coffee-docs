@@ -5,16 +5,13 @@ module.exports = async (b, { open, h, PHONE }) => {
   const { p, step } = x;
   const text = async (label) => console.log(`   [${label}]`, (await x.card().innerText()).replace(/\s*\n+\s*/g, " | ").slice(0, 700));
   const tab = async (name) => { await p.getByRole("tab", { name, exact: true }).first().click(); await x.wait(900); };
-  let fresh = true;
   const line = async (name, qty, price) => {
-    // Новий документ має один порожній рядок — починаємо з нього.
-    if (!fresh) { await x.card().getByRole("button", { name: "Додати рядок" }).click(); await x.wait(400); }
-    fresh = false;
-    const row = x.card().locator(".doc-line").last();
-    await row.locator(".ant-select").first().click(); await p.keyboard.type(name, { delay: 12 }); await x.wait(900);
+    await x.card().locator(".ant-select").filter({ hasText: /Додати/ }).first().click();
+    await p.keyboard.type(name, { delay: 12 }); await x.wait(900);
     await p.locator(".ant-select-item-option:visible").filter({ hasText: name }).first().click(); await x.wait(400);
-    if (qty != null) await row.locator(".ant-input-number-input").nth(0).fill(String(qty));
-    if (price != null) await row.locator(".ant-input-number-input").nth(1).fill(String(price));
+    // Курсор сам стає в кількість нового рядка.
+    if (qty != null) await p.keyboard.type(String(qty));
+    if (price != null) await x.card().getByLabel("Ціна", { exact: true }).last().fill(String(price));
     await x.wait(200);
   };
   const save = async (post) => {
@@ -26,7 +23,7 @@ module.exports = async (b, { open, h, PHONE }) => {
       await p.locator(".ant-modal-close:visible").last().click(); await x.wait(500);
     }
   };
-  const docs = async () => { fresh = true; await x.go("/stock?tab=documents"); await p.reload(); await x.wait(1300); };
+  const docs = async () => { await x.go("/stock?tab=documents"); await p.reload(); await x.wait(1300); };
 
   await x.go("/"); await x.login("admin", "demo-docs");
   await step("balances", async () => {
@@ -60,7 +57,7 @@ module.exports = async (b, { open, h, PHONE }) => {
     console.log("   причини:", (await p.locator(".ant-select-item-option:visible").allInnerTexts()).join(", "));
     await p.locator(".ant-select-item-option:visible").filter({ hasText: "Прострочка" }).click(); await x.wait(300);
     await line("Молоко 3,2%", 1); await line("Капучино", 1);
-    await x.card().locator(".doc-line").last().locator(".ant-select").nth(1).click(); await x.wait(400);
+    await x.card().locator("tbody .ant-select").last().click(); await x.wait(400);
     await p.locator(".ant-select-item-option:visible").first().click();
     await x.wait(700); await text("списання"); await x.shot("writeoff", x.card()); await save(true); await text("списано"); await closeAll();
   });
