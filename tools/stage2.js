@@ -105,7 +105,9 @@ module.exports = async (b, { open, h, PHONE }) => {
   });
   await step("count", async () => {
     const y = h(await open(b, PHONE));
-    await y.go("/"); await y.login("admin", "demo-docs"); await y.go("/stock/count"); await y.wait(700);
+    await y.go("/"); await y.login("admin", "demo-docs"); await y.wait(600);
+    if (await y.p.getByText("оберіть точку вгорі").count()) { await y.p.locator(".app-header .ant-select").click(); await y.wait(400); await y.p.locator(".ant-select-item-option:visible").first().click(); await y.wait(600); }
+    await y.shot("phone-home"); await y.p.getByRole("button", { name: /Підрахунок/ }).click(); await y.wait(1200);
     await y.shot("count-phone"); console.log("   ", (await y.p.locator("body").innerText()).replace(/\s*\n+\s*/g, " | ").slice(0, 400));
     await y.p.context().close();
   });
