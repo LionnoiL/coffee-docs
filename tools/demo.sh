@@ -30,4 +30,5 @@ docker run -d --name "$WEB" --network "$NET" -p "127.0.0.1:$PORT:8000" \
   sh -c 'python -m app.server migrate && python -m app.server seed-clean && exec python /stub/run.py' >/dev/null
 for _ in $(seq 60); do curl -sf "http://localhost:$PORT/api/health" >/dev/null && break; sleep 1; done
 python3 "$HERE/demo_data.py" "$PORT"
+[ -z "${HISTORY:-}" ] || python3 "$HERE/history.py" "$PORT" | docker exec -i "$DB" psql -qU coffee -v ON_ERROR_STOP=1 >/dev/null
 echo "Готово: http://localhost:$PORT — admin / demo-docs"

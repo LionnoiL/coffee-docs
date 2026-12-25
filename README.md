@@ -3,7 +3,7 @@
 Готова сторінка — `index.html` (відкривається просто з диска). Тексти — `content/*.txt`, знімки — `screenshots/`.
 
 - Зібрати сторінку: `python3 tools/build.py` (перевіряє посилання, заголовки й наявність знімків).
-- Перезняти екрани: `PLAYWRIGHT=/шлях/playwright-core CHROMIUM=/usr/bin/google-chrome tools/stages.sh [1|2|3]`.
+- Перезняти екрани: `PLAYWRIGHT=/шлях/playwright-core CHROMIUM=/usr/bin/google-chrome tools/stages.sh [1…7]`.
   Потрібні Docker і репозиторій програми поряд (`../coffee` або `COFFEE_DIR`).
 - Погратися з демо: `tools/demo.sh` → http://localhost:8013, прибрати — `tools/demo.sh down`.
 
@@ -11,3 +11,5 @@
 
 Правила: у демо лише вигадані дані, ПРРО й термінал — заглушки в пам'яті (`tools/stub_prro.py`).
 Спершу виконати дію в демо, тоді описати. З новою версією оновити її номер у `content/template.html`.
+
+`tools/history.py` засіває вигадану історію за місяць (продажі, зміни, витрати) для етапів 4–7: `HISTORY=1 tools/demo.sh`.
