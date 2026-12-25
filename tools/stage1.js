@@ -62,14 +62,14 @@ module.exports = async (b, { open, h }) => {
     await x.shot("pay-cash", x.card());
     await x.btn("Фіскально").click(); await x.wait(2500); await text("успіх");
     await x.shot("pay-done", x.card());
-    await x.btn("Нова продажа").click(); await x.wait(700);
+    await x.btn("Новий продаж").click(); await x.wait(700);
   });
   await step("card", async () => {
     await add("Лате"); await pay();
     await x.card().getByText("Картка", { exact: true }).click(); await x.wait(500);
     await x.shot("pay-card", x.card());
     await x.btn("Фіскально").click(); await x.wait(700); await x.shot("card-wait", x.card()); await x.wait(2200); await text("картка");
-    await x.btn("Нова продажа").click(); await x.wait(700);
+    await x.btn("Новий продаж").click(); await x.wait(700);
   });
   await step("mixed", async () => {
     await clear(); await add("Раф карамельний"); await add("Вода мінеральна 0,5 л"); await pay();
