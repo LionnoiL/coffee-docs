@@ -3,7 +3,7 @@
 Готова сторінка — `index.html` (відкривається просто з диска). Тексти — `content/*.txt`, знімки — `screenshots/`.
 
 - Зібрати сторінку: `python3 tools/build.py` (перевіряє посилання, заголовки й наявність знімків).
-- Перезняти екрани: `PLAYWRIGHT=/шлях/playwright-core CHROMIUM=/usr/bin/google-chrome tools/stages.sh [1|2]`.
+- Перезняти екрани: `PLAYWRIGHT=/шлях/playwright-core CHROMIUM=/usr/bin/google-chrome tools/stages.sh [1|2|3]`.
   Потрібні Docker і репозиторій програми поряд (`../coffee` або `COFFEE_DIR`).
 - Погратися з демо: `tools/demo.sh` → http://localhost:8013, прибрати — `tools/demo.sh down`.
 

@@ -3,7 +3,7 @@
 #   PLAYWRIGHT=/шлях/playwright-core CHROMIUM=/usr/bin/google-chrome tools/stages.sh [етап…]
 set -uo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .demo
-[ $# -gt 0 ] || set -- 1 2
+[ $# -gt 0 ] || set -- 1 2 3
 [ -n "${NO_BUILD:-}" ] || docker build -q -t coffee-docs-app -f "${COFFEE_DIR:-../coffee}/deploy/demo/Dockerfile" "${COFFEE_DIR:-../coffee}" >/dev/null || exit 1
 export NO_BUILD=1
 declare -A pid
