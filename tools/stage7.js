@@ -33,7 +33,14 @@ module.exports = async (b, { open, h }) => {
     for (const t of ["Каса", "Товари й склад"]) { await tab(t); await page(t); await x.shot(t === "Каса" ? "general-pos" : "general-stock"); }
   });
   await step("backup", async () => { await set("Бекап"); await page("бекап"); await x.shot("backup"); await tab("Копії"); await page("копії"); await x.shot("backup-list"); });
-  await step("telegram", async () => { await set("Telegram"); await page("telegram"); await x.shot("telegram"); });
+  // Бот вигаданий (подвійне «_» Telegram не дозволяє, тож QR нікуди не веде): рядки пишемо просто в базу демо, назовні нічого не йде (токен не розшифрується).
+  const sql = (q) => require("child_process").execFileSync("docker", ["exec", `coffee-docs${process.env.DEMO_PORT.slice(3)}-db`, "psql", "-qU", "coffee", "-v", "ON_ERROR_STOP=1", "-c", q]);
+  await step("telegram", async () => {
+    sql("update app_settings set telegram_bot='ranok__bot', telegram_token_enc='demo', telegram_last_error=null");
+    sql(`insert into telegram_recipient (employee_id, chat_id, chat_name, events) select id, 1, 'Олена (@olena_ranok)', '["daily","negative","fiscal","return","low_stock","backup_error"]' from employee where username='admin'`);
+    await set("Сповіщення"); await page("сповіщення"); await x.shot("telegram");
+    await p.getByRole("button", { name: "Прив'язати інший чат" }).click(); await x.wait(1200); await x.shot("telegram-link", p.locator(".ant-modal:visible").last()); await close();
+  });
   await step("scanner", async () => { await set("Сканер"); await page("сканер"); await x.shot("scanner"); });
   await step("license", async () => { await set("Ліцензія"); await page("ліцензія"); });
   await step("audit", async () => { await x.go("/audit"); await page("журнал"); await x.shot("audit"); await p.locator("tbody tr.ant-table-row:visible").nth(1).dblclick(); await x.wait(800); await text("запис"); await x.shot("audit-item", x.card()); });
