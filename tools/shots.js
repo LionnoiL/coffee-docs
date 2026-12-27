@@ -83,8 +83,12 @@ const h = (p) => {
 };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM,
+    // Вигадана адреса закладу: за localhost вікно з QR для гостя показує попередження.
+    args: ["--host-resolver-rules=MAP ranok.example.com 127.0.0.1"],
+  });
   const stages = process.argv.slice(2);
-  for (const k of ["1", "2", "3", "4", "5", "6", "7"]) if (!stages.length || stages.includes(k)) await require(`./stage${k}.js`)(b, { open, h, PHONE, DESK });
+  for (const k of ["1", "2", "3", "4", "5", "6", "7", "8"]) if (!stages.length || stages.includes(k)) await require(`./stage${k}.js`)(b, { open, h, PHONE, DESK });
   await b.close();
 })().catch((e) => { console.error(String(e.stack).slice(0, 1200)); process.exit(1); });
