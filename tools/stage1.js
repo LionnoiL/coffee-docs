@@ -12,10 +12,12 @@ module.exports = async (b, { open, h }) => {
   const pay = async () => { await x.wait(500); await p.getByRole("button", { name: "Оплата", exact: true }).last().click(); await x.wait(900); };
   const text = async (label) => console.log(`   [${label}]`, (await x.card().innerText()).replace(/\n+/g, " | ").slice(0, 700));
   const close = async () => { await p.keyboard.press("Escape"); await x.wait(600); };
+  // Рідкісні операції каси — у меню «Операції».
+  const op = async (name) => { await p.getByRole("button", { name: /Операції/ }).click(); await x.wait(500); await p.getByRole("menuitem", { name }).click(); };
   const { step } = x;
   const clear = async () => { // порожній кошик на початку кроку
-    if (await p.getByRole("button", { name: "Очистити чек" }).isEnabled()) {
-      await p.getByRole("button", { name: "Очистити чек" }).click(); await x.wait(400);
+    if (await p.getByRole("button", { name: "Очистити" }).isEnabled()) {
+      await p.getByRole("button", { name: "Очистити" }).click(); await x.wait(400);
       await x.card().getByRole("button", { name: "Інше" }).click(); await x.wait(500);
     }
   };
@@ -45,8 +47,10 @@ module.exports = async (b, { open, h }) => {
   await p.locator(".ant-layout-sider-trigger").click(); await x.wait(500);
 
   await step("shift", async () => {
-    await x.btn("Відкрити зміну ПРРО").click(); await x.wait(1300); await x.say();
+    await op("Відкрити зміну ПРРО"); await x.wait(1300); await x.say();
     await x.shot("pos-shift");
+    await p.getByRole("button", { name: /Операції/ }).click(); await x.wait(500); await x.shot("operations");
+    await p.keyboard.press("Escape"); await x.wait(400);
   });
   await step("sale", async () => {
     await tile("Капучино"); await text("розмір");
@@ -82,7 +86,7 @@ module.exports = async (b, { open, h }) => {
     await p.locator(".ant-col .ant-card button:has(.anticon-message)").first().click(); await x.wait(600); await text("коментар");
     await p.getByPlaceholder("Коментар до позиції").fill("менше сиропу"); await x.shot("line-comment");
     await x.btn("Зберегти").click(); await x.wait(500);
-    await p.getByRole("button", { name: "Гість / коментар" }).click(); await x.wait(500);
+    await p.getByRole("button", { name: /Гість$/ }).click(); await x.wait(500);
     await p.getByPlaceholder("Імʼя гостя (на чеку й бірці)").fill("Ірина"); await x.shot("guest-note", x.card());
     await x.card().getByRole("button", { name: "Зберегти" }).click(); await x.wait(500);
   });
@@ -95,26 +99,26 @@ module.exports = async (b, { open, h }) => {
     await x.shot("cart-discount", p.locator(".ant-col .ant-card").last());
   });
   await step("park", async () => {
-    await p.getByRole("button", { name: "Відкласти чек" }).click(); await x.wait(700); await x.say();
+    await p.getByRole("button", { name: "Відкласти" }).click(); await x.wait(700); await x.say();
     await add("Американо");
     await p.getByRole("button", { name: "Відкладені" }).click(); await x.wait(600); await text("відкладені");
     await x.shot("parked", x.card()); await close();
   });
   await step("split", async () => {
     await add("Лимонад");
-    await p.getByRole("button", { name: "Розділити рахунок" }).click(); await x.wait(600); await text("розділити");
+    await p.getByRole("button", { name: "Розділити" }).click(); await x.wait(600); await text("розділити");
     await x.card().locator("button").filter({ hasText: /^\+$|^$/ }).filter({ has: p.locator(".anticon-plus") }).or(x.card().getByRole("button", { name: "+" })).first().click(); await x.wait(400);
     await x.shot("split", x.card());
     await x.card().getByRole("button", { name: /^Оплатити/ }).click(); await x.wait(900); await x.shot("split-rest", p.locator(".ant-col .ant-card").last());
     await p.getByRole("button", { name: "Повернути в чек" }).click(); await x.wait(500);
   });
   await step("clear", async () => {
-    await p.getByRole("button", { name: "Очистити чек" }).click(); await x.wait(500);
+    await p.getByRole("button", { name: "Очистити" }).click(); await x.wait(500);
     await x.shot("clear", x.card());
     await x.card().getByRole("button", { name: "Гість передумав" }).click(); await x.wait(600);
   });
   await step("loyalty", async () => {
-    await p.getByRole("button", { name: "Додати учасника" }).click(); await x.wait(900); await text("учасники");
+    await p.getByRole("button", { name: "Учасник" }).click(); await x.wait(900); await text("учасники");
     await x.shot("loyalty-pick", x.card());
     await x.card().getByRole("button", { name: "Новий учасник" }).click(); await x.wait(500);
     await x.shot("loyalty-new", x.card()); await close(); await close();
@@ -132,7 +136,7 @@ module.exports = async (b, { open, h }) => {
   });
   await step("cashin", async () => {
     for (const [name, sum, img] of [["Внесення", "300", "cash-in"], ["Вилучення", "200", "cash-out"]]) {
-      await p.getByRole("button", { name, exact: true }).click(); await x.wait(700);
+      await op(name); await x.wait(700);
       for (const d of sum) await x.card().getByRole("button", { name: d, exact: true }).click();
       await text(name); await x.shot(img, x.card());
       await x.btn("Провести").click(); await x.wait(1300); await x.say();
@@ -159,15 +163,15 @@ module.exports = async (b, { open, h }) => {
     await x.shot("return-done", x.card()); await x.btn("Готово").click(); await x.wait(600);
   });
   await step("zshift", async () => {
-    await p.getByRole("button", { name: "X-звіт" }).click(); await x.wait(900); await x.say(); await text("X");
+    await op("X-звіт"); await x.wait(900); await x.say(); await text("X");
     if (await p.locator(".ant-modal:visible").count()) { await x.shot("x-report", x.card()); await close(); }
-    await p.getByRole("button", { name: "Закрити зміну ПРРО (Z)" }).click(); await x.wait(1200); await text("Z?");
+    await op("Закрити зміну ПРРО (Z)"); await x.wait(1200); await text("Z?");
     await x.shot("z-confirm", x.card());
     await x.btn("Закрити зміну ПРРО").click(); await x.wait(2000); await x.say(); await text("Z");
     await x.shot("z-report", x.card()); await x.card().getByRole("button", { name: /Закрити|Close/ }).last().click(); await x.wait(500);
   });
   await step("count", async () => {
-    await p.getByRole("button", { name: "Перерахунок" }).click(); await x.wait(1200); await text("перерахунок");
+    await op("Перерахунок готівки"); await x.wait(1200); await text("перерахунок");
     await x.shot("cash-count", x.card()); await close();
   });
   await step("history", async () => {
